@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>方法与数据源 · 评分逻辑 / 权重 / 局限性</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-brand">高考专业 AI 分析</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="majors.html">全部专业</a></li>
+      <li><a href="rankings.html">风险榜单</a></li>
+      <li><a href="insights.html">关键洞察</a></li>
+      <li><a href="compare.html">专业对比</a></li>
+      <li><a href="downloads.html">下载</a></li>
+      <li><a href="methodology.html" class="active">方法</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>方法与数据源</h1>
+  <p>评分逻辑 · 数据来源 · 局限性 · 引用与致谢</p>
+</section>
+
+<div class="container">
+
+  <div class="section">
+    <h2>📊 数据来源</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>来源</th><th>内容</th><th>使用方式</th><th>获取时间</th></tr></thead>
+        <tbody>
+          <tr><td>教育部《2026 年普通高等学校本科专业目录》</td><td>875 个本科专业全清单</td><td>基础数据</td><td>2026-04</td></tr>
+          <tr><td>麦可思 MyCOS《2025 中国本科生就业报告》(蓝皮书)</td><td>红/黄/绿牌专业、月收入 Top10、专业就业率</td><td>就业状态标注</td><td>2025-06</td></tr>
+          <tr><td>微软研究院《AI 时代的工作》(Working with AI)</td><td>40 个 AI 最难替代 + 40 个最易替代职业</td><td>评分基准</td><td>2024-2025</td></tr>
+          <tr><td>麦肯锡《Generative AI in the Enterprise》</td><td>行业 AI 渗透率、岗位变化率</td><td>门类级评分参考</td><td>2024</td></tr>
+          <tr><td>OpenAI / Anthropic 公开研究</td><td>LLM 在编程、翻译、写作、视觉等任务的能力曲线</td><td>技能级评分参考</td><td>2024-2025</td></tr>
+          <tr><td>搜狐《2026 高考志愿 AI 冲击深度版》</td><td>中文环境下的具体专业影响分析</td><td>中文专业案例参考</td><td>2026-04</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>🧮 AI 风险评分方法</h2>
+    <div class="card">
+      <p>对每个专业,我们综合以下 <strong>5 个维度</strong> 给出 0-100 的风险分:</p>
+      <table>
+        <thead><tr><th>维度</th><th>权重</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>① 任务可自动化性</td><td>30%</td><td>该专业典型工作任务(撰写、翻译、绘图、编程、设计、计算)中,当前 LLM/多模态 AI 可直接完成的占比</td></tr>
+          <tr><td>② 人际/物理接触需求</td><td>25%</td><td>是否需要面对面沟通、动手操作、临床处置等 AI 难以模拟的环节</td></tr>
+          <tr><td>③ 创造性 / 跨领域整合</td><td>20%</td><td>核心能力是 routine 产出还是原创思考、跨学科整合</td></tr>
+          <tr><td>④ 行业 AI 渗透速度</td><td>15%</td><td>该专业对应的行业(出版/媒体/金融/医疗/制造等)过去 24 个月 AI 工具渗透率</td></tr>
+          <tr><td>⑤ 法规 / 资质壁垒</td><td>10%</td><td>是否需要执照(医师/律师/注会)、资质互认等,这些会延缓 AI 替代</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px"><strong>分档:</strong></p>
+      <ul style="margin:6px 0 0 24px;line-height:1.9">
+        <li><span class="badge green">0-39 低风险</span>:核心能力 AI 短期内难替代,通常需要动手/社交/原创</li>
+        <li><span class="badge yellow">40-69 中等风险</span>:部分工作可被 AI 辅助,需主动学习 AI 工具保持竞争力</li>
+        <li><span class="badge red">70-100 高风险</span>:核心工作正在或已被 AI 直接替代,选这个专业必须配套「AI+」规划</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>⚠️ 局限性说明</h2>
+    <div class="callout warn">
+      <strong>重要:本报告是决策辅助,不是决策替代</strong>
+      <ul style="margin:6px 0 0 20px;line-height:1.9">
+        <li><strong>评分基于公开研究,不是定量模型</strong>:每个专业的分数是综合判断,不是从 0 开始计算的算法输出</li>
+        <li><strong>个人能力差异巨大</strong>:同一个专业,顶尖人才和平均水平面临的风险完全不同</li>
+        <li><strong>4 年时间会改变一切</strong>:高考报的专业,要工作的是 4-30 年后。AI 工具正在以季度为单位进化,任何长期预测都有不确定性</li>
+        <li><strong>兴趣永远优先</strong>:在不喜欢的专业做到前 10%,远不如在喜欢的专业做到前 30%</li>
+        <li><strong>「AI 风险」不 = 「坏专业」</strong>:高风险也意味着大量转型机会(学翻译的去当 AI 训练师,学设计的去当 AI 设计师)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>🔄 数据更新机制</h2>
+    <div class="card">
+      <ol style="margin-left:20px;line-height:1.9">
+        <li>每年 <strong>5 月 1 日</strong> 自动跑数据更新(教育部目录 4 月发布,麦可思报告 6-7 月发布,所以 5 月 1 日是上一年的「完整年」数据)</li>
+        <li>更新流程:
+          <ul style="margin-left:20px;margin-top:4px">
+            <li>重新解析教育部最新 PDF,提取专业列表(与上一年 diff)</li>
+            <li>读取麦可思最新红/黄/绿牌</li>
+            <li>重新计算每个专业的 AI 风险评分</li>
+            <li>生成"新增专业 / 消失专业 / 风险分变化 Top10"diff 报告</li>
+            <li>commit 到 GitHub,触发 GitHub Pages 自动部署</li>
+          </ul>
+        </li>
+        <li>所有历史数据归档在 <code>data/archive/</code> 目录,支持跨年对比</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>🙏 致谢</h2>
+    <div class="card">
+      <p>本项目是开源公益项目,所有数据来自公开来源。如果你发现错误或有补充建议,欢迎提 Issue 或 PR。</p>
+      <p style="margin-top:8px">特别感谢:</p>
+      <ul style="margin:6px 0 0 20px;line-height:1.9">
+        <li>教育部每年发布的本科专业目录(免费公开)</li>
+        <li>麦可思 MyCOS 多年坚持发布就业蓝皮书</li>
+        <li>所有为家长和学生提供志愿填报服务的免费社区</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div><strong>2026 高考专业 AI 风险与就业分析</strong> · 数据每年 5 月自动更新</div>
+  <div class="footer-meta">最后更新:2026-06-15 · 版本:2026.v1</div>
+</footer>
+
+</body>
+</html>

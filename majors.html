@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全部 875 个本科专业 · AI 风险与就业</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-brand">高考专业 AI 分析</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="majors.html" class="active">全部专业</a></li>
+      <li><a href="rankings.html">风险榜单</a></li>
+      <li><a href="insights.html">关键洞察</a></li>
+      <li><a href="compare.html">专业对比</a></li>
+      <li><a href="downloads.html">下载</a></li>
+      <li><a href="methodology.html">方法</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>全部本科专业</h1>
+  <p>875 个专业 · 支持搜索、筛选、排序 · 点击表头切换排序</p>
+</section>
+
+<div class="container">
+
+  <div class="filter-bar">
+    <input type="text" id="search" class="search-box" placeholder="🔍 搜索专业名 / 代码 / 专业类..." style="flex:1;min-width:240px">
+    <select id="filterCategory">
+      <option value="all">全部学科门类</option>
+    </select>
+    <select id="filterLevel">
+      <option value="all">全部风险等级</option>
+      <option value="high">🔴 高风险 (≥70)</option>
+      <option value="mid">🟡 中等 (40-69)</option>
+      <option value="low">🟢 低风险 (<40)</option>
+    </select>
+    <select id="filterCard">
+      <option value="all">全部就业状态</option>
+      <option value="红牌">🔴 红牌专业</option>
+      <option value="黄牌">🟡 黄牌专业</option>
+      <option value="绿牌">🟢 绿牌专业</option>
+      <option value="中性">⚪ 中性</option>
+    </select>
+  </div>
+
+  <div style="margin:8px 0 16px;font-size:14px;color:var(--text-light)">
+    共 <strong id="resultCount">875</strong> 个专业
+  </div>
+
+  <div class="table-wrap">
+    <table id="majorTable">
+      <thead>
+        <tr>
+          <th data-sort="code">代码</th>
+          <th data-sort="name">专业名</th>
+          <th data-sort="category">门类</th>
+          <th data-sort="ai_risk">AI 风险 →</th>
+          <th data-sort="ai_risk_level">等级</th>
+          <th data-sort="employment_card">就业状态</th>
+          <th>详情</th>
+        </tr>
+      </thead>
+      <tbody id="majorTbody"></tbody>
+    </table>
+  </div>
+
+  <div class="callout info" style="margin-top:20px">
+    <strong>使用提示</strong>
+    <ul style="margin:6px 0 0 20px;line-height:1.9;font-size:13px">
+      <li>点击表头切换该列排序(升降序)</li>
+      <li>所有筛选可叠加使用</li>
+      <li>移动端:横向滚动表格,或缩小筛选器</li>
+      <li>本页适合详细查询;<a href="rankings.html">榜单页</a>适合快速找 Top 列表</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <div><strong>2026 高考专业 AI 风险与就业分析</strong> · 数据每年 5 月自动更新</div>
+  <div class="footer-meta">最后更新:2026-06-15 · 版本:2026.v1</div>
+</footer>
+
+<script src="assets/majors.js"></script>
+<script>
+(async () => {
+  await loadData();
+  if (!STATE.data) return;
+
+  // 初始化学科门类选项
+  const catSelect = document.getElementById('filterCategory');
+  Object.entries(STATE.data.categories).forEach(([code, cat]) => {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = `${code} ${cat.name}`;
+    catSelect.appendChild(opt);
+  });
+
+  // URL 参数预设
+  const urlCat = getParam('category');
+  if (urlCat) {
+    catSelect.value = urlCat;
+    STATE.filter.category = urlCat;
+  }
+
+  // 绑定筛选
+  setupFilters([
+    { id: 'search', key: 'q' },
+    { id: 'filterCategory', key: 'category' },
+    { id: 'filterLevel', key: 'level' },
+    { id: 'filterCard', key: 'card' },
+  ], 'majorTbody');
+
+  // 绑定排序
+  setupTableSort('majorTable', 'majorTbody');
+
+  // 初次渲染
+  applyFilter();
+  renderTable('majorTbody');
+
+  // 更新计数
+  const orig = renderTable;
+  const countEl = document.getElementById('resultCount');
+  // 监听筛选变化更新计数
+  ['search', 'filterCategory', 'filterLevel', 'filterCard'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      countEl.textContent = STATE.filtered.length;
+    });
+  });
+  countEl.textContent = STATE.filtered.length;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关键洞察 · 双重警示 / 双重利好 / 学科深度分析</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-brand">高考专业 AI 分析</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="majors.html">全部专业</a></li>
+      <li><a href="rankings.html">风险榜单</a></li>
+      <li><a href="insights.html" class="active">关键洞察</a></li>
+      <li><a href="compare.html">专业对比</a></li>
+      <li><a href="downloads.html">下载</a></li>
+      <li><a href="methodology.html">方法</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>关键洞察</h1>
+  <p>两个维度的交叉:高/低 AI 风险 × 红/绿牌就业 — 找到「双重警示」和「双重利好」的专业</p>
+</section>
+
+<div class="container">
+
+  <div class="section">
+    <h2 style="color:var(--red)">⚠️ 双重警示:高 AI 风险 + 红牌就业</h2>
+    <p style="margin-bottom:12px">这些专业同时面临 <strong>AI 替代风险高</strong> 和 <strong>就业市场已发出红牌预警</strong>,是最需要慎重考虑的方向。</p>
+    <div id="warnList"></div>
+  </div>
+
+  <div class="section">
+    <h2 style="color:var(--green)">✨ 双重利好:低 AI 风险 + 绿牌就业</h2>
+    <p style="margin-bottom:12px">这些专业既<strong>难被 AI 替代</strong>,又<strong>就业市场表现良好</strong>。在 AI 时代,这是综合最优的方向。</p>
+    <div id="goodList"></div>
+  </div>
+
+  <div class="section">
+    <h2>高薪资 Top10(2024 届本科月收入)</h2>
+    <p style="margin-bottom:12px">数据来源:麦可思 MyCOS《2025 中国本科生就业报告》。全部 10 个最高薪专业都在 08 工学门类。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>排名</th><th>专业</th><th>门类</th><th>月收入</th><th>本报告 AI 风险</th>
+          </tr>
+        </thead>
+        <tbody id="topIncomeTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>学科门类深度对比</h2>
+    <p style="margin-bottom:12px">13 大学科门类的「平均 AI 风险」「绿/红牌比例」「专业数」一览。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>代码</th><th>门类</th><th>专业数</th><th>平均 AI 风险</th><th>红牌</th><th>黄牌</th><th>绿牌</th><th>趋势</th>
+          </tr>
+        </thead>
+        <tbody id="catCompareTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div><strong>2026 高考专业 AI 风险与就业分析</strong> · 数据每年 5 月自动更新</div>
+  <div class="footer-meta">最后更新:2026-06-15 · 版本:2026.v1</div>
+</footer>
+
+<script src="assets/majors.js"></script>
+<script>
+(async () => {
+  await loadData();
+  if (!STATE.data) return;
+
+  // 双重警示
+  const warn = STATE.data.majors.filter(m => m.ai_risk >= 65 && m.employment_card === '红牌');
+  document.getElementById('warnList').innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>专业</th><th>代码</th><th>门类/专业类</th><th>AI 风险</th><th>就业</th><th>建议</th></tr></thead>
+        <tbody>
+        ${warn.map(m => `
+          <tr>
+            <td><div class="major-name">${escapeHTML(m.name)}</div></td>
+            <td><code style="font-size:11px">${m.code}${m.code_suffix || ''}</code></td>
+            <td style="font-size:12px">${escapeHTML(m.category)}<br><span style="color:var(--text-light)">${escapeHTML(m.subcategory || '')}</span></td>
+            <td>${riskBarHTML(m.ai_risk)}</td>
+            <td><span class="badge red">红牌</span></td>
+            <td style="font-size:13px">慎选,如已选需尽早叠加 AI 工具技能</td>
+          </tr>
+        `).join('')}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:8px;font-size:13px;color:var(--text-light)">共 <strong>${warn.length}</strong> 个专业</p>
+  `;
+
+  // 双重利好
+  const good = STATE.data.majors.filter(m => m.ai_risk < 50 && m.employment_card === '绿牌');
+  document.getElementById('goodList').innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>专业</th><th>代码</th><th>门类/专业类</th><th>AI 风险</th><th>就业</th><th>亮点</th></tr></thead>
+        <tbody>
+        ${good.map(m => `
+          <tr>
+            <td><div class="major-name">${escapeHTML(m.name)}</div></td>
+            <td><code style="font-size:11px">${m.code}${m.code_suffix || ''}</code></td>
+            <td style="font-size:12px">${escapeHTML(m.category)}<br><span style="color:var(--text-light)">${escapeHTML(m.subcategory || '')}</span></td>
+            <td>${riskBarHTML(m.ai_risk)}</td>
+            <td><span class="badge green">绿牌</span></td>
+            <td style="font-size:13px">就业+护城河双优,综合推荐</td>
+          </tr>
+        `).join('')}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:8px;font-size:13px;color:var(--text-light)">共 <strong>${good.length}</strong> 个专业</p>
+  `;
+
+  // 高薪 Top10(2024 届月收入)
+  const TOP_INCOME_2024 = [
+    { name: '信息安全', income: 7439 },
+    { name: '软件工程', income: 7061 },
+    { name: '电子科学与技术', income: 6940 },
+    { name: '微电子科学与工程', income: 6860 },
+    { name: '集成电路设计与集成系统', income: 6800 },
+    { name: '计算机科学与技术', income: 6700 },
+    { name: '电子信息工程', income: 6640 },
+    { name: '通信工程', income: 6540 },
+    { name: '数据科学与大数据技术', income: 6490 },
+    { name: '自动化', income: 6440 },
+  ];
+  document.getElementById('topIncomeTbody').innerHTML = TOP_INCOME_2024.map((t, i) => {
+    const m = STATE.data.majors.find(x => x.name === t.name);
+    const risk = m ? m.ai_risk : '—';
+    const riskBar = m ? riskBarHTML(m.ai_risk) : '—';
+    return `
+      <tr>
+        <td style="font-weight:700;color:var(--primary)">${i + 1}</td>
+        <td><div class="major-name">${t.name}</div></td>
+        <td>08 工学</td>
+        <td style="font-weight:700">¥${t.income.toLocaleString()}</td>
+        <td>${riskBar} <span style="color:var(--text-light);font-size:12px">${risk}</span></td>
+      </tr>
+    `;
+  }).join('');
+
+  // 学科门类对比
+  const catStats = {};
+  Object.keys(STATE.data.categories).forEach(c => {
+    catStats[c] = { count: 0, sumRisk: 0, red: 0, yellow: 0, green: 0, neutral: 0 };
+  });
+  STATE.data.majors.forEach(m => {
+    const c = m.category_code;
+    if (!catStats[c]) catStats[c] = { count: 0, sumRisk: 0, red: 0, yellow: 0, green: 0, neutral: 0 };
+    catStats[c].count++;
+    catStats[c].sumRisk += m.ai_risk;
+    if (m.employment_card === '红牌') catStats[c].red++;
+    else if (m.employment_card === '黄牌') catStats[c].yellow++;
+    else if (m.employment_card === '绿牌') catStats[c].green++;
+    else catStats[c].neutral++;
+  });
+  const rows = Object.entries(STATE.data.categories).map(([code, cat]) => {
+    const s = catStats[code] || { count: 0 };
+    const avg = s.count ? Math.round(s.sumRisk / s.count) : 0;
+    const trend = avg >= 70 ? '🔴 警戒' : avg >= 40 ? '🟡 转型中' : '🟢 稳定';
+    return `
+      <tr>
+        <td><code>${code}</code></td>
+        <td><strong>${cat.name}</strong></td>
+        <td>${s.count}</td>
+        <td>${avg}</td>
+        <td>${s.red || 0}</td>
+        <td>${s.yellow || 0}</td>
+        <td>${s.green || 0}</td>
+        <td>${trend}</td>
+      </tr>
+    `;
+  });
+  document.getElementById('catCompareTbody').innerHTML = rows.join('');
+})();
+</script>
+</body>
+</html>

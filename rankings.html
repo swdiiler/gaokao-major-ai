@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>风险榜单 · AI 替代风险 Top100 / 最安全 Top100</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-brand">高考专业 AI 分析</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="majors.html">全部专业</a></li>
+      <li><a href="rankings.html" class="active">风险榜单</a></li>
+      <li><a href="insights.html">关键洞察</a></li>
+      <li><a href="compare.html">专业对比</a></li>
+      <li><a href="downloads.html">下载</a></li>
+      <li><a href="methodology.html">方法</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>风险榜单</h1>
+  <p>AI 替代风险最高 / 最低各 100 个专业 · 看清两极的真实情况</p>
+</section>
+
+<div class="container">
+
+  <div class="section">
+    <h2 style="color:var(--red)">🔴 AI 风险最高 100 个专业</h2>
+    <p style="margin-bottom:12px;color:var(--text-light)">这些专业的核心技能正面临 AI 工具直接替代,毕业生可能发现"学的还没 AI 进步得快"。</p>
+    <div class="table-wrap">
+      <table id="riskTable">
+        <thead>
+          <tr>
+            <th style="width:50px">#</th>
+            <th>专业名</th>
+            <th>门类</th>
+            <th>AI 风险</th>
+            <th>等级</th>
+            <th>就业</th>
+            <th>风险点</th>
+          </tr>
+        </thead>
+        <tbody id="riskTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 style="color:var(--green)">🟢 AI 风险最低 100 个专业</h2>
+    <p style="margin-bottom:12px;color:var(--text-light)">这些专业的核心能力需要<strong>实际动手 / 人际沟通 / 跨领域整合 / 创造判断</strong>,AI 短期内难以替代。</p>
+    <div class="table-wrap">
+      <table id="safeTable">
+        <thead>
+          <tr>
+            <th style="width:50px">#</th>
+            <th>专业名</th>
+            <th>门类</th>
+            <th>AI 风险</th>
+            <th>等级</th>
+            <th>就业</th>
+            <th>护城河</th>
+          </tr>
+        </thead>
+        <tbody id="safeTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <strong>怎么读这个榜单?</strong>
+    <ul style="margin:6px 0 0 20px;line-height:1.9;font-size:14px">
+      <li><strong>AI 风险分</strong>:0 = 完全不会被替代,100 = 完全可由 AI 替代</li>
+      <li><strong>风险点 / 护城河</strong>:该专业核心技能被 AI 改变的方向</li>
+      <li><strong>就业状态</strong>:来自麦可思红/黄/绿牌评估,中性 = 暂无明确信号</li>
+      <li>低风险不一定是好专业,高风险也不一定是坏专业——结合你的兴趣和家庭情况综合看</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <div><strong>2026 高考专业 AI 风险与就业分析</strong> · 数据每年 5 月自动更新</div>
+  <div class="footer-meta">最后更新:2026-06-15 · 版本:2026.v1</div>
+</footer>
+
+<script src="assets/majors.js"></script>
+<script>
+(async () => {
+  await loadData();
+  if (!STATE.data) return;
+
+  const sorted = [...STATE.data.majors].sort((a, b) => b.ai_risk - a.ai_risk);
+
+  // Top 100 高风险
+  const topRisk = sorted.slice(0, 100);
+  document.getElementById('riskTbody').innerHTML = topRisk.map((m, i) => {
+    const signals = (m.ai_signals || []).slice(0, 2).join('; ') || '—';
+    return `
+      <tr>
+        <td style="color:var(--text-light);font-weight:600">${i + 1}</td>
+        <td>
+          <div class="major-name">${escapeHTML(m.name)}</div>
+          <div class="major-meta">${m.code}${m.code_suffix || ''} · ${escapeHTML(m.subcategory || '')}</div>
+        </td>
+        <td>${escapeHTML((m.category || '').split(' ')[0])}</td>
+        <td>${riskBarHTML(m.ai_risk)}</td>
+        <td><span class="badge red">${m.ai_risk_level}</span></td>
+        <td><span class="badge ${cardClass(m.employment_card)}">${escapeHTML(m.employment_card || '中性')}</span></td>
+        <td style="font-size:12px;color:var(--text-light);max-width:260px">${escapeHTML(signals)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  // Top 100 安全
+  const topSafe = sorted.slice(-100).reverse();
+  document.getElementById('safeTbody').innerHTML = topSafe.map((m, i) => {
+    const signals = (m.ai_signals || []).slice(0, 2).join('; ') || '—';
+    return `
+      <tr>
+        <td style="color:var(--text-light);font-weight:600">${i + 1}</td>
+        <td>
+          <div class="major-name">${escapeHTML(m.name)}</div>
+          <div class="major-meta">${m.code}${m.code_suffix || ''} · ${escapeHTML(m.subcategory || '')}</div>
+        </td>
+        <td>${escapeHTML((m.category || '').split(' ')[0])}</td>
+        <td>${riskBarHTML(m.ai_risk)}</td>
+        <td><span class="badge green">${m.ai_risk_level}</span></td>
+        <td><span class="badge ${cardClass(m.employment_card)}">${escapeHTML(m.employment_card || '中性')}</span></td>
+        <td style="font-size:12px;color:var(--text-light);max-width:260px">${escapeHTML(signals)}</td>
+      </tr>
+    `;
+  }).join('');
+})();
+</script>
+</body>
+</html>

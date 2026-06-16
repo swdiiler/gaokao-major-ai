@@ -1,0 +1,82 @@
+name: 年度数据自动更新
+
+on:
+  schedule:
+    # 每年 5 月 1 日 北京时间 9:00 (UTC+8)
+    - cron: '0 1 1 5 *'
+  workflow_dispatch:
+    inputs:
+      pdf_url:
+        description: '教育部本科专业目录 PDF 下载地址(可选,留空则用上一年链接)'
+        required: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    name: 更新专业数据并重新部署
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pypdf pdfplumber requests
+
+      - name: 下载最新教育部 PDF (可选)
+        if: github.event.inputs.pdf_url != ''
+        run: |
+          curl -L "${{ github.event.inputs.pdf_url }}" -o data/latest_catalog.pdf
+
+      - name: 重新解析 PDF 提取专业
+        run: python scripts/parse_pdf.py
+
+      - name: 生成 JSON + CSV 数据
+        run: python scripts/build_data.py
+
+      - name: 生成更新 diff 报告
+        run: python scripts/gen_diff.py
+
+      - name: 提交数据更新
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          YEAR=$(date '+%Y')
+          git add assets/ data/ docs/
+          git commit -m "chore: 年度数据更新 ${YEAR} [自动化]" || echo "无变更"
+          git push
+
+  deploy:
+    needs: update-data
+    runs-on: ubuntu-latest
+    name: 部署到 GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

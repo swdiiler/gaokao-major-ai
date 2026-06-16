@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>专业对比工具 · 选 2-3 个专业并排比较</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-brand">高考专业 AI 分析</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="majors.html">全部专业</a></li>
+      <li><a href="rankings.html">风险榜单</a></li>
+      <li><a href="insights.html">关键洞察</a></li>
+      <li><a href="compare.html" class="active">专业对比</a></li>
+      <li><a href="downloads.html">下载</a></li>
+      <li><a href="methodology.html">方法</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>专业对比工具</h1>
+  <p>选 2-3 个候选专业并排比较,看清 AI 风险 / 就业状态 / 学科背景 / 风险点的差异</p>
+</section>
+
+<div class="container">
+
+  <div class="compare-tool">
+    <h3 style="margin-top:0">选择要对比的专业</h3>
+    <div class="compare-form">
+      <select id="cmp1"><option value="">— 选择专业 A —</option></select>
+      <select id="cmp2"><option value="">— 选择专业 B —</option></select>
+      <select id="cmp3"><option value="">— 选择专业 C (可选) —</option></select>
+    </div>
+  </div>
+
+  <div id="compareResult"></div>
+
+  <div class="callout info" style="margin-top:24px">
+    <strong>使用建议</strong>
+    <ul style="margin:6px 0 0 20px;line-height:1.9;font-size:14px">
+      <li>建议选 2-3 个「有考虑但拿不准」的专业</li>
+      <li>可以选相似方向的(如「计算机科学与技术」vs「软件工程」vs「数据科学与大数据技术」)</li>
+      <li>也可以选完全不同方向的(如「临床医学」vs「计算机科学与技术」),看看差距有多大</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <div><strong>2026 高考专业 AI 风险与就业分析</strong> · 数据每年 5 月自动更新</div>
+  <div class="footer-meta">最后更新:2026-06-15 · 版本:2026.v1</div>
+</footer>
+
+<script src="assets/majors.js"></script>
+<script>
+(async () => {
+  await loadData();
+  if (!STATE.data) return;
+
+  // 填充三个 select
+  const sorted = [...STATE.data.majors].sort((a, b) => a.name.localeCompare(b.name, 'zh'));
+  const opts = sorted.map(m =>
+    `<option value="${m.code}">${escapeHTML(m.name)} (${m.code}${m.code_suffix || ''})</option>`
+  ).join('');
+
+  ['cmp1', 'cmp2', 'cmp3'].forEach(id => {
+    document.getElementById(id).innerHTML = '<option value="">— 选择专业 —</option>' + opts;
+  });
+
+  function render() {
+    const codes = ['cmp1', 'cmp2', 'cmp3'].map(id => document.getElementById(id).value).filter(Boolean);
+    const majors = codes.map(c => STATE.data.majors.find(m => m.code === c)).filter(Boolean);
+    if (!majors.length) {
+      document.getElementById('compareResult').innerHTML = '<div class="card" style="text-align:center;color:var(--text-light)">请至少选择 2 个专业进行对比</div>';
+      return;
+    }
+    const html = `
+      <div class="compare-result">
+        ${majors.map(m => `
+          <div class="compare-item">
+            <h4>${escapeHTML(m.name)}</h4>
+            <div style="font-size:12px;color:var(--text-light);margin-bottom:10px">${m.code}${m.code_suffix || ''}</div>
+            <div class="compare-row"><span>学科门类</span><span>${escapeHTML(m.category)}</span></div>
+            <div class="compare-row"><span>专业类</span><span>${escapeHTML(m.subcategory || '—')}</span></div>
+            <div class="compare-row"><span>专业类型</span><span><span class="badge ${m.type === '国家控制布点专业' ? 'red' : m.type === '特设专业' ? 'blue' : 'gray'}">${escapeHTML(m.type || '—')}</span></span></div>
+            <div class="compare-row"><span>AI 风险分</span><span>${riskBarHTML(m.ai_risk)}</span></div>
+            <div class="compare-row"><span>风险等级</span><span><span class="badge ${riskLevel(m.ai_risk).cls === 'high' ? 'red' : riskLevel(m.ai_risk).cls === 'mid' ? 'yellow' : 'green'}">${m.ai_risk_level}</span></span></div>
+            <div class="compare-row"><span>就业状态</span><span><span class="badge ${cardClass(m.employment_card)}">${escapeHTML(m.employment_card || '中性')}</span></span></div>
+            <div style="margin-top:10px">
+              <div style="font-size:12px;color:var(--text-light);margin-bottom:4px">AI 风险点</div>
+              <div style="font-size:13px;line-height:1.6">${(m.ai_signals || []).map(s => `• ${escapeHTML(s)}`).join('<br>') || '—'}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('compareResult').innerHTML = html;
+  }
+
+  ['cmp1', 'cmp2', 'cmp3'].forEach(id => {
+    document.getElementById(id).addEventListener('change', render);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
